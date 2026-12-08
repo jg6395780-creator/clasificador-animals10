@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Identificar un animal</title><style>
+*{box-sizing:border-box}body{margin:0;color:#213a2f;background:#f4f3ec;font:17px/1.55 "Segoe UI",sans-serif}main{max-width:740px;margin:7vh auto;padding:24px}h1{font:normal clamp(38px,7vw,62px)/1 Georgia,serif;margin:0 0 18px}form,section{background:white;border:1px solid #cbd4c7;border-radius:12px;padding:22px;margin:22px 0}label{display:block;font-weight:bold}input{display:block;margin:15px 0;max-width:100%}button{font:inherit;color:white;background:#285841;border:0;border-radius:6px;padding:10px 20px;cursor:pointer}button:disabled{opacity:.6}img{max-height:320px;max-width:100%;display:block}h2{font:normal 34px Georgia,serif;margin:4px 0 15px}a{color:#285841}#estado:empty{display:none}
+</style><main><h1>Identificar un animal</h1><p>Elige una foto con un animal centrado. El modelo reconoce perro, gato, caballo, araña, mariposa, gallina, oveja, vaca, ardilla y elefante.</p>
+<form id="form"><label for="archivo">Foto del animal</label><small>JPG, PNG o WebP · Hasta 10 MB y 16 megapíxeles</small><input id="archivo" type="file" required accept="image/*"><button id="enviar">Identificar animal</button><p id="estado" role="status"></p></form>
+<section hidden id="resultado" aria-live="polite"><small>Predicción de Animals-10</small><h2 id="animal"></h2><img id="vista" alt="Foto analizada"><p>El modelo siempre elige una de las diez categorías, incluso si la foto muestra otra especie.</p></section>
+<a href="/docs">Documentación de la API</a></main><script>
+const el=id=>document.getElementById(id);let vista;
+el('archivo').onchange=()=>{el('resultado').hidden=true;el('estado').textContent=''};
+el('form').onsubmit=async e=>{
+ e.preventDefault();const f=el('archivo').files[0];if(!f)return;
+ el('resultado').hidden=true;el('archivo').disabled=true;el('enviar').disabled=true;el('estado').textContent='Analizando la foto…';
+ try{const datos=new FormData();datos.append('imagen',f);const r=await fetch('/predict',{method:'POST',body:datos});const d=await r.json();
+ if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'No se pudo procesar la foto.');
+ if(vista)URL.revokeObjectURL(vista);vista=URL.createObjectURL(f);el('vista').src=vista;el('animal').textContent=d.animal+' · Clase '+d.clase;
+ el('resultado').hidden=false;el('estado').textContent='';
+ }catch(err){el('estado').textContent=err.message}finally{el('enviar').disabled=false;el('archivo').disabled=false}
+};
+</script></html>
